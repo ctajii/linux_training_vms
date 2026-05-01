@@ -1,0 +1,38 @@
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all .tfvars files, which are likely to contain sensitive data
+*.tfvars
+*.tfvars.json
+
+# Ignore override files, as they are usually used to override values locally and so
+# are often left commented out
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# Ignore plan files
+*.tfplan
+
+# Ignore lock files (optional - uncomment if you want to commit lock files)
+# .terraform.lock.hcl
+
+# User data scripts contain plaintext passwords - use the .example files as templates
+user_data_instance1.sh
+user_data_instance2.sh
+
+# Python virtual environment
+venv/

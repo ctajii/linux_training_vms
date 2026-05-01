@@ -1,0 +1,73 @@
+#!/bin/bash
+set -e
+
+# Update system
+apt-get update
+apt-get upgrade -y
+
+# Enable SSH password authentication
+# Handle both main config and Ubuntu 24.04's cloud-init override in sshd_config.d/
+sed -i 's/#PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+# Override the cloud-init drop-in that locks out password auth on Ubuntu 24.04
+echo 'PasswordAuthentication yes' > /etc/ssh/sshd_config.d/60-cloudimg-settings.conf
+systemctl restart ssh
+
+# Create users and set passwords
+# Create chris user
+useradd -m -s /bin/bash chris
+echo "chris:CHANGEME_CHRIS_PASSWORD" | chpasswd
+
+# Create aric user
+useradd -m -s /bin/bash aric
+echo "aric:CHANGEME_ARIC_PASSWORD" | chpasswd
+
+# Give chris sudo privileges
+usermod -aG sudo chris
+
+# Install Apache
+apt-get install -y apache2
+
+# Create a basic welcome page
+cat > /var/www/html/index.html << 'EOF'
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Linux Training Server 2</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 { color: #333; }
+        p { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to Linux Training Server 2</h1>
+        <p>This server has users: <strong>chris</strong> and <strong>aric</strong></p>
+        <p>Use these credentials to SSH into the server and explore Linux!</p>
+    </div>
+</body>
+</html>
+EOF
+
+# Break Apache by disabling it (so they have to figure out how to start it)
+systemctl disable apache2
+systemctl stop apache2
+
+# Log completion
+echo "Instance 2 (chris + aric) setup completed at $(date)" >> /var/log/user-data.log
